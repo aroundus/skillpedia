@@ -15,8 +15,9 @@ interface PageProps {
   params: Promise<{ locale: string; owner: string; repo: string; slug?: string[] }>;
 }
 
-// 렌더링 결과를 1시간마다 재검증해 마크다운 파싱까지 재사용합니다.
-export const revalidate = 3600;
+// 렌더링 결과를 하루마다 재검증해 마크다운 파싱까지 재사용합니다.
+// 라우트 세그먼트 설정은 계산식을 허용하지 않으므로 24 * 60 * 60의 결과를 숫자로 작성합니다.
+export const revalidate = 86400;
 
 const getRepositories = (): string[] => {
   const filePath = join(process.cwd(), 'repositories.yaml');
