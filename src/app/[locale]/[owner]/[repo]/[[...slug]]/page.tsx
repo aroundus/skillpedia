@@ -3,10 +3,14 @@ import { join } from 'node:path';
 
 import type { Metadata } from 'next';
 
+import { notFound } from 'next/navigation';
+
 import { load } from 'js-yaml';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { getRepositoryReadmeMarkdown, getRepositorySkillMarkdown } from '@/features/repository-markdown/api';
+import { getRepositoryTreeNodes } from '@/features/repository-tree/api';
+import { checkIsRepositoryTreePath } from '@/features/repository-tree/lib';
 import { normalizeTitle } from '@/shared/lib';
 import { OwnerRepoSlugPage } from '@/views/[owner]/[repo]/[[...slug]]/OwnerRepoSlugPage';
 import { parseMarkdown } from '@/views/[owner]/[repo]/[[...slug]]/_lib';
@@ -30,6 +34,18 @@ const getRepositories = (): string[] => {
   return (load(content) || []) as string[];
 };
 
+// 트리에 없는 경로가 ISR 캐시와 GitHub 데이터 캐시에 쌓이지 않도록 본문 조회 전에 판별합니다.
+// 트리 조회에 실패하면 빈 배열을 반환하므로, 이 경우 모든 경로가 404가 되지 않도록 판별하지 않습니다.
+const checkIsUnknownSlug = async (owner: string, repo: string, slug: string[]): Promise<boolean> => {
+  if (slug.length === 0) {
+    return false;
+  }
+
+  const treeNodes = await getRepositoryTreeNodes({ owner, repo });
+
+  return treeNodes.length > 0 && !checkIsRepositoryTreePath(treeNodes, slug);
+};
+
 export function generateStaticParams() {
   return getRepositories().map((repositoryPath) => {
     const [owner, repo] = repositoryPath.split('/');
@@ -40,6 +56,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale, owner, repo, slug = [] } = await params;
+
+  if (await checkIsUnknownSlug(owner, repo, slug)) {
+    notFound();
+  }
+
   const path = slug.join('/');
   const t = await getTranslations({ locale, namespace: 'Metadata' });
 
@@ -89,6 +110,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function Page({ params }: PageProps) {
   const { locale, owner, repo, slug = [] } = await params;
+
+  if (await checkIsUnknownSlug(owner, repo, slug)) {
+    notFound();
+  }
+
   setRequestLocale(locale);
 
   return (
