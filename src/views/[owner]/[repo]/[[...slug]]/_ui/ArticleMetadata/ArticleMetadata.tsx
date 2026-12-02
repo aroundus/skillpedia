@@ -3,9 +3,10 @@
 import { GitCommitIcon } from '@primer/octicons-react';
 import { Avatar, AvatarStack, RelativeTime } from '@primer/react';
 import { Text } from '@primer/react-brand';
-import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 
 import type { RepositoryFileMetadata } from '@/features/repository-metadata/api';
+import { useIsMounted } from '@/shared/lib';
 
 import styles from './ArticleMetadata.module.scss';
 
@@ -18,7 +19,7 @@ const AVATAR_LIMIT_COUNT = 3;
 export const ArticleMetadata = ({ metadata }: ArticleMetadataProps) => {
   const t = useTranslations('OwnerRepoSlugPage.ArticleMetadata');
   const formatter = useFormatter();
-  const now = useNow();
+  const isMounted = useIsMounted();
 
   const committedAt = new Date(metadata.committedAt);
   const avatarContributors = metadata.contributors
@@ -68,7 +69,9 @@ export const ArticleMetadata = ({ metadata }: ArticleMetadataProps) => {
                 format="relative"
                 title={formatter.dateTime(committedAt, { dateStyle: 'full', timeStyle: 'short' })}
               >
-                {formatter.relativeTime(committedAt, now)}
+                {isMounted
+                  ? formatter.relativeTime(committedAt, new Date())
+                  : formatter.dateTime(committedAt, { dateStyle: 'medium', timeZone: 'Asia/Seoul' })}
               </RelativeTime>
             );
           },

@@ -4,11 +4,12 @@ import { ArrowRightIcon, ClockIcon, FileIcon, StarFillIcon } from '@primer/octic
 import { Label } from '@primer/react';
 import { Avatar, useAnimation } from '@primer/react-brand';
 import classNames from 'classnames';
-import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 
 import { homeTracker, useTrackingEventRef } from '@/features/event-tracker/lib';
 import type { RepositoryMetadata } from '@/features/repository-metadata/api';
 import { Link } from '@/shared/i18n/navigation';
+import { useIsMounted } from '@/shared/lib';
 
 import styles from './RepositoryCard.module.scss';
 
@@ -22,7 +23,7 @@ export const RepositoryCard = ({ index, isAnimationEnabled = true, repositoryMet
   const { description, owner, rank, repo, skillCount, starCount, updatedAt } = repositoryMetadata;
   const t = useTranslations('HomePage.RepositorySection');
   const format = useFormatter();
-  const now = useNow();
+  const isMounted = useIsMounted();
 
   const { classes: animationClasses, styles: animationStyles } = useAnimation({
     delay: (index % 4) * 100,
@@ -102,7 +103,9 @@ export const RepositoryCard = ({ index, isAnimationEnabled = true, repositoryMet
                 variant="secondary"
               >
                 <ClockIcon size={12} />
-                {format.relativeTime(new Date(updatedAt), now)}
+                {isMounted
+                  ? format.relativeTime(new Date(updatedAt), new Date())
+                  : format.dateTime(new Date(updatedAt), { dateStyle: 'medium', timeZone: 'Asia/Seoul' })}
               </Label>
             ) : null}
           </div>
