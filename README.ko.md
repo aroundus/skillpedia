@@ -35,18 +35,18 @@ Skillpedia(스킬피디아)는 개발자가 작성한 스킬 문서를 읽어, �
 
 ## 프로젝트 구조
 
-Skillpedia는 확장성과 유지보수성을 위해 FSD(Feature-Sliced Design) 아키텍처를 따릅니다. Next.js App Router와 충돌하지 않도록 views 레이어를 사용합니다.
+Skillpedia는 확장성과 유지보수성을 위해 FSD(Feature-Sliced Design) 아키텍처를 따릅니다. Next.js App Router와 충돌하지 않도록 라우트는 루트 `app`에 두고, FSD의 `app`, `pages` 레이어는 `_app`, `_pages`로 작성합니다.
 
-각 페이지에서만 쓰는 UI·로직은 해당 view 슬라이스 내부의 `_ui`, `_lib` 폴더에 둡니다.
+각 페이지에서만 사용하는 UI와 로직은 해당 페이지 슬라이스의 `ui`, `lib` 세그먼트에 둡니다. 자세한 규칙은 [FSD 아키텍처](./FSD_ARCHITECTURE.md)를 참조하세요.
 
 ```text
+app/            # Next.js 라우트
+proxy.ts        # 언어 라우팅 미들웨어
 src/
-├── app/        # 앱 설정, 프로바이더, 전역 스타일, 레이아웃, 라우트
-├── views/      # 페이지 단위 컴포지션과 페이지 전용 UI·로직
-│               #   (HomePage, OwnerRepoSlugPage + _ui: Article·Prose·CodeBlock·Sidebar·Toc, _lib: parseMarkdown 등)
-├── widgets/    # 전역 레이아웃 블록 (Layout, Header, Content)
-├── features/   # 사용자 상호작용 기능 (repository-markdown, repository-metadata, repository-tree)
-└── shared/     # 공통 API 클라이언트·스타일·다국어 (github, breakpoint)
+├── _app/       # 레이아웃, API 라우트 구현, 테마 프로바이더, 전역 스타일
+├── _pages/     # 페이지와 페이지 전용 UI·로직 (home, owner-repo-slug)
+├── features/   # 여러 화면에서 사용하는 기능 (event-tracker, repository-markdown)
+└── shared/     # GitHub 조회 함수, 다국어, 공통 스타일·UI
 ```
 
 수집 대상 저장소 목록은 `repositories.yaml`에 정의합니다. 운영 환경인 경우 `REPOSITORIES` GitHub Actions 변수로 목록을 주입합니다.

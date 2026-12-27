@@ -35,18 +35,18 @@ Skillpedia reads skill documents authored by engineers so that both people and A
 
 ## Project structure
 
-Skillpedia follows the Feature-Sliced Design (FSD) architecture for scalability and maintainability. It uses a `views` layer to avoid conflicts with the Next.js App Router.
+Skillpedia follows the Feature-Sliced Design (FSD) architecture for scalability and maintainability. To avoid conflicts with the Next.js App Router, routes live in the root `app` folder, and the FSD `app` and `pages` layers are named `_app` and `_pages`.
 
-UI and logic used by a single page live inside that view slice under `_ui` and `_lib` folders.
+UI and logic used by a single page live in the `ui` and `lib` segments of that page slice. For the detailed rules, see [FSD architecture](./FSD_ARCHITECTURE.md) (Korean).
 
 ```text
+app/            # Next.js routes
+proxy.ts        # Locale routing middleware
 src/
-├── app/        # App config, providers, global styles, layout, routes
-├── views/      # Page-level composition and page-only UI/logic
-│               #   (HomePage, OwnerRepoSlugPage + _ui: Article·Prose·CodeBlock·Sidebar·Toc, _lib: parseMarkdown, etc.)
-├── widgets/    # Global layout blocks (Layout, Header, Content)
-├── features/   # User interaction features (repository-markdown, repository-metadata, repository-tree)
-└── shared/     # Shared API clients, styles, i18n (github, breakpoint)
+├── _app/       # Layouts, API route handlers, theme provider, global styles
+├── _pages/     # Pages and page-only UI/logic (home, owner-repo-slug)
+├── features/   # Features shared across screens (event-tracker, repository-markdown)
+└── shared/     # GitHub queries, i18n, shared styles and UI
 ```
 
 Define the list of source repositories in `repositories.yaml`. In production, inject the list through the `REPOSITORIES` GitHub Actions variable.
