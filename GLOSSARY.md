@@ -138,6 +138,8 @@ const inputVal = '';
 **시각**
 
 - `-Time` 접미사 사용
+- 하루 중 한 지점(`HH:mm`)은 '시각'으로 작성
+- 길이나 단위(소요 시간, 24시간)는 '시간'으로 작성
 
 ```typescript
 // ✅ 올바른 예
@@ -154,6 +156,7 @@ const startTm = new Date();
 **일자**
 
 - `-Date` 접미사 사용
+- 문장과 화면 문구에서 연·월·일은 '날짜' 대신 '일자'로 작성
 
 ```typescript
 // ✅ 올바른 예
@@ -224,7 +227,7 @@ const timeRange = { start: '09:00:00', end: '18:00:00' }; // -Range → -Period
 
 ```typescript
 // ✅ 올바른 예
-const baseUrl = 'https://api.wadiz.kr';
+const baseUrl = 'https://api.github.com';
 const htmlContent = '<div>content</div>';
 const jsonData = { key: 'value' };
 const userId = 'user123';
@@ -237,7 +240,7 @@ const isCountryUS = false; // 국가 코드
 const WAiAIAgent = {}; // 서비스 이름
 
 // ❌ 잘못된 예
-const baseURL = 'https://api.wadiz.kr'; // -URL → -Url
+const baseURL = 'https://api.github.com'; // -URL → -Url
 const userID = 'user123'; // ID → -Id
 ```
 
@@ -359,7 +362,7 @@ const props = { title: 'Hello', count: 5 };
 const settings = { fontSize: 14, lineHeight: 1.5 };
 
 // ✅ 올바른 예 - 원시 타입과 구분이 필요한 경우
-const url = 'https://wadiz.kr';
+const url = 'https://github.com';
 const urlObject = new URL(url);
 
 // ✅ 올바른 예 - Map, Set
