@@ -1,7 +1,7 @@
 const findScrollContainer = (element: HTMLElement): HTMLElement | null => {
   let parentElement = element.parentElement;
 
-  while (parentElement !== null) {
+  while (parentElement) {
     const { overflowY } = getComputedStyle(parentElement);
     const isScrollable =
       (overflowY === 'auto' || overflowY === 'scroll') && parentElement.scrollHeight > parentElement.clientHeight;

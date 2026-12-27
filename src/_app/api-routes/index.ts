@@ -1,0 +1,1 @@
+export { getRepositoryImage } from './getRepositoryImage';

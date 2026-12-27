@@ -112,7 +112,7 @@ export const Toc = ({ headings, variant = 'panel', onNavigate }: TocProps) => {
 
   return (
     <aside
-      className={classNames(styles.container, variant === 'column' && styles.column)}
+      className={classNames(styles.container, { [styles.variantColumn]: variant === 'column' })}
       ref={containerRef}
     >
       <nav

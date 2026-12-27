@@ -1,1 +1,0 @@
-export { checkIsRepositoryTreePath } from './checkIsRepositoryTreePath';

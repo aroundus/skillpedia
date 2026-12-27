@@ -1,6 +1,17 @@
 export {
-  GITHUB_REVALIDATE_SECONDS,
-  getRepositoryCacheTag,
+  checkIsPrivateRepository,
+  getRepositoryFileMetadata,
+  getRepositoryMetadata,
   getRepositoryOctokit,
-  getRepositorySkillPaths,
+  getRepositoryReadmeMarkdown,
+  getRepositorySkillMarkdown,
+  getRepositoryTreeNodes,
+} from './github';
+export type {
+  GetRepositoryReadmeMarkdownResponse,
+  GetRepositorySkillMarkdownResponse,
+  RepositoryFileContributor,
+  RepositoryFileMetadata,
+  RepositoryMetadata,
+  RepositoryTreeNode,
 } from './github';

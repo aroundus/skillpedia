@@ -32,24 +32,22 @@
       padding: var(--base-size-2) var(--base-size-8);
     }
   }
-}
 
-// 본문 오른쪽 열에 고정 배치하는 변형입니다.
-.column {
-  scroll-margin-top: 140px;
+  // 본문 오른쪽 열에 고정 배치하는 변형입니다.
+  &.variantColumn {
+    scroll-margin-top: 140px;
 
-  position: sticky;
-  top: $header-height;
+    position: sticky;
+    top: $header-height;
 
-  flex-shrink: 0;
-  align-self: flex-start;
+    flex-shrink: 0;
+    align-self: flex-start;
 
-  width: 240px;
-  max-height: calc(100vh - $header-height);
-}
+    width: 240px;
+    max-height: calc(100vh - $header-height);
 
-@media (width < $breakpoint-xlarge) {
-  .column {
-    display: none;
+    @media (width < $breakpoint-xlarge) {
+      display: none;
+    }
   }
 }

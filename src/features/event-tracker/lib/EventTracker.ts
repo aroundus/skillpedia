@@ -1,6 +1,6 @@
-const IMPRESSION_INTERVAL_TIME = 100;
+const IMPRESSION_INTERVAL_MS = 100;
 const IMPRESSION_THRESHOLD = 0.5;
-const IMPRESSION_TIME = 1000;
+const IMPRESSION_TIME_MS = 1000;
 
 const IMPRESSION_FIRED_ATTRIBUTE = 'data-impression-fired';
 const IMPRESSION_ONCE_ATTRIBUTE = 'data-impression-once';
@@ -21,7 +21,11 @@ class EventTracker {
   private observer: IntersectionObserver | null = null;
 
   static reset(element: HTMLElement) {
-    if (element.getAttribute(IMPRESSION_FIRED_ATTRIBUTE) === '1' && element.getAttribute(IMPRESSION_ONCE_ATTRIBUTE) !== '1') {
+    if (element.getAttribute(IMPRESSION_ONCE_ATTRIBUTE) === '1') {
+      return;
+    }
+
+    if (element.getAttribute(IMPRESSION_FIRED_ATTRIBUTE) === '1') {
       element.setAttribute(IMPRESSION_TIME_ATTRIBUTE, '0');
       element.removeAttribute(IMPRESSION_FIRED_ATTRIBUTE);
     }
@@ -71,16 +75,16 @@ class EventTracker {
           return;
         }
 
-        const elapsedTime = Number(element.getAttribute(IMPRESSION_TIME_ATTRIBUTE) ?? 0) + IMPRESSION_INTERVAL_TIME;
+        const elapsedMs = Number(element.getAttribute(IMPRESSION_TIME_ATTRIBUTE) ?? 0) + IMPRESSION_INTERVAL_MS;
 
-        element.setAttribute(IMPRESSION_TIME_ATTRIBUTE, `${elapsedTime}`);
+        element.setAttribute(IMPRESSION_TIME_ATTRIBUTE, `${elapsedMs}`);
 
-        if (elapsedTime >= IMPRESSION_TIME) {
+        if (elapsedMs >= IMPRESSION_TIME_MS) {
           this.impressionMap.get(element)?.();
           element.setAttribute(IMPRESSION_FIRED_ATTRIBUTE, '1');
         }
       });
-    }, IMPRESSION_INTERVAL_TIME);
+    }, IMPRESSION_INTERVAL_MS);
   }
 
   private stopImpressionQueue() {
