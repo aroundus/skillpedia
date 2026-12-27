@@ -6,7 +6,8 @@
     "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src --fix",
+    "lint": "eslint app src proxy.ts --fix && npm run lint:fsd",
+    "lint:fsd": "steiger ./src",
     "lint:style": "stylelint \"src/**/*.scss\" --fix"
   },
   "dependencies": {
@@ -36,6 +37,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "@feature-sliced/steiger-plugin": "^0.10.0",
     "@stylistic/eslint-plugin-ts": "^4.4.1",
     "@types/node": "^20.17.16",
     "@types/react": "^19.2.18",
@@ -47,6 +49,7 @@
     "eslint-plugin-react": "^7.37.5",
     "globals": "^17.6.0",
     "prettier": "^3.8.3",
+    "steiger": "^0.11.1",
     "stylelint": "^17.11.1",
     "stylelint-config-clean-order": "^8.0.1",
     "stylelint-config-prettier-scss": "^1.0.0",
