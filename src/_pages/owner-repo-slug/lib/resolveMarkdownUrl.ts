@@ -39,6 +39,11 @@ const resolvePath = (filePath: string, path: string): string => {
   return segments.join('/');
 };
 
+// 이미지 주소는 응답 헤더에도 포함되며, 헤더에는 ASCII 이외의 문자를 사용할 수 없습니다.
+const encodeNonAscii = (url: string): string => {
+  return url.replace(/\P{ASCII}+/gu, encodeURIComponent);
+};
+
 /**
  * 문서 안 이미지·링크 주소 변환
  *
@@ -55,7 +60,7 @@ export const resolveMarkdownUrl = ({
   url,
 }: ResolveMarkdownUrlRequest): string => {
   if (checkIsExcludedUrl(url)) {
-    return defaultUrlTransform(url);
+    return encodeNonAscii(defaultUrlTransform(url));
   }
 
   const suffixIndex = url.search(/[?#]/);
@@ -66,10 +71,10 @@ export const resolveMarkdownUrl = ({
   if (key === 'src') {
     // 비공개 저장소 이미지는 인증이 필요하므로 중계 라우트를 거칩니다.
     if (isPrivateRepository) {
-      return `/api/proxy/repository-images/${owner}/${repo}/${resolvedPath}`;
+      return encodeNonAscii(`/api/proxy/repository-images/${owner}/${repo}/${resolvedPath}`);
     }
 
-    return `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${resolvedPath}`;
+    return encodeNonAscii(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${resolvedPath}`);
   }
 
   return `https://github.com/${owner}/${repo}/blob/HEAD/${resolvedPath}${suffix}`;
