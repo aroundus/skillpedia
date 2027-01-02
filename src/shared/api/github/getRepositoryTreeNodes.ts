@@ -1,8 +1,8 @@
-import { unstable_cache } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 
 import { cache } from 'react';
 
-import { GITHUB_REVALIDATE_SECONDS, getRepositoryCacheTag } from './getRepositoryCacheTag';
+import { getRepositoryCacheTag } from './getRepositoryCacheTag';
 import { getRepositorySkillPaths } from './getRepositorySkillPaths';
 
 export interface RepositoryTreeNode {
@@ -17,75 +17,77 @@ interface GetRepositoryTreeNodesRequest {
 
 type GetRepositoryTreeNodesResponse = Promise<RepositoryTreeNode[]>;
 
+const createRepositoryTreeNodes = async (owner: string, repo: string): GetRepositoryTreeNodesResponse => {
+  'use cache: remote';
+  cacheLife('days');
+  cacheTag(getRepositoryCacheTag(owner, repo));
+
+  const skillPaths = await getRepositorySkillPaths(owner, repo);
+
+  // SKILL.md 파일이 있는 폴더 경로만 추출합니다.
+  const paths = skillPaths
+    .map((skillPath) => {
+      return skillPath.replace(/\/?SKILL\.md$/, '');
+    })
+    .sort((a, b) => {
+      return a.split('/').length - b.split('/').length || a.localeCompare(b);
+    });
+
+  const treeNodes: RepositoryTreeNode[] = [];
+  const treeNodeMap = new Map<string, RepositoryTreeNode>();
+
+  for (const path of paths) {
+    // SKILL.md 파일이 루트 경로에 있는 경우
+    if (path === '') {
+      continue;
+    }
+
+    const segments = path.split('/');
+
+    let currentTreeNodes = treeNodes;
+    let currentPath = '';
+
+    for (let i = 0; i < segments.length; i++) {
+      const segment = segments[i];
+      currentPath = currentPath ? `${currentPath}/${segment}` : segment;
+      const isLeaf = i === segments.length - 1;
+
+      const existingTreeNode = treeNodeMap.get(currentPath);
+
+      if (existingTreeNode) {
+        if (isLeaf) {
+          continue;
+        }
+
+        existingTreeNode.children ??= [];
+        currentTreeNodes = existingTreeNode.children;
+        continue;
+      }
+
+      const treeNode: RepositoryTreeNode = {
+        name: segment,
+      };
+
+      treeNodeMap.set(currentPath, treeNode);
+      currentTreeNodes.push(treeNode);
+
+      if (isLeaf) {
+        continue;
+      }
+
+      treeNode.children = [];
+      currentTreeNodes = treeNode.children;
+    }
+  }
+
+  return treeNodes;
+};
+
 // layout과 page가 한 요청에서 같은 참조를 공유해 RSC 페이로드에 트리를 한 번만 직렬화합니다.
 // cache는 인자를 참조로 비교하므로 원시값 인자로 메모이제이션합니다.
 const getCachedRepositoryTreeNodes = cache(async (owner: string, repo: string): GetRepositoryTreeNodesResponse => {
   try {
-    return await unstable_cache(
-      async () => {
-        const skillPaths = await getRepositorySkillPaths(owner, repo);
-
-        // SKILL.md 파일이 있는 폴더 경로만 추출합니다.
-        const paths = skillPaths
-          .map((skillPath) => {
-            return skillPath.replace(/\/?SKILL\.md$/, '');
-          })
-          .sort((a, b) => {
-            return a.split('/').length - b.split('/').length || a.localeCompare(b);
-          });
-
-        const treeNodes: RepositoryTreeNode[] = [];
-        const treeNodeMap = new Map<string, RepositoryTreeNode>();
-
-        for (const path of paths) {
-          // SKILL.md 파일이 루트 경로에 있는 경우
-          if (path === '') {
-            continue;
-          }
-
-          const segments = path.split('/');
-
-          let currentTreeNodes = treeNodes;
-          let currentPath = '';
-
-          for (let i = 0; i < segments.length; i++) {
-            const segment = segments[i];
-            currentPath = currentPath ? `${currentPath}/${segment}` : segment;
-            const isLeaf = i === segments.length - 1;
-
-            const existingTreeNode = treeNodeMap.get(currentPath);
-
-            if (existingTreeNode) {
-              if (isLeaf) {
-                continue;
-              }
-
-              existingTreeNode.children ??= [];
-              currentTreeNodes = existingTreeNode.children;
-              continue;
-            }
-
-            const treeNode: RepositoryTreeNode = {
-              name: segment,
-            };
-
-            treeNodeMap.set(currentPath, treeNode);
-            currentTreeNodes.push(treeNode);
-
-            if (isLeaf) {
-              continue;
-            }
-
-            treeNode.children = [];
-            currentTreeNodes = treeNode.children;
-          }
-        }
-
-        return treeNodes;
-      },
-      ['repository-tree-nodes', owner, repo],
-      { revalidate: GITHUB_REVALIDATE_SECONDS, tags: [getRepositoryCacheTag(owner, repo)] },
-    )();
+    return await createRepositoryTreeNodes(owner, repo);
   } catch (error) {
     // 실패 결과가 캐시에 남아 빈 트리가 계속 노출되지 않도록 캐시 밖에서 처리합니다.
     console.error(`저장소 트리 조회에 실패했습니다: ${owner}/${repo}`, error);

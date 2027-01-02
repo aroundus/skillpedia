@@ -1,10 +1,8 @@
-import { unstable_cache } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 
+import { getErrorStatus } from './getErrorStatus';
 import { getRepositoryCacheTag } from './getRepositoryCacheTag';
 import { getRepositoryOctokit } from './getRepositoryOctokit';
-
-// 공개 여부는 거의 바뀌지 않고 늦게 반영돼도 내용이 노출되지 않으므로 하루 동안 재사용합니다.
-const REVALIDATE_SECONDS = 24 * 60 * 60;
 
 /**
  * 저장소 비공개 여부 조회
@@ -12,15 +10,23 @@ const REVALIDATE_SECONDS = 24 * 60 * 60;
  * @description
  * 공개 저장소 이미지는 GitHub에서 직접 불러오고, 비공개 저장소 이미지만 중계 라우트를 거치도록 판별합니다.
  */
-export const checkIsPrivateRepository = (owner: string, repo: string): Promise<boolean> => {
-  return unstable_cache(
-    async () => {
-      const octokit = await getRepositoryOctokit(owner, repo);
-      const { data } = await octokit.rest.repos.get({ owner, repo });
+export const checkIsPrivateRepository = async (owner: string, repo: string): Promise<boolean> => {
+  'use cache: remote';
+  cacheLife('days');
+  cacheTag(getRepositoryCacheTag(owner, repo));
 
-      return data.private;
-    },
-    ['repository-is-private', owner, repo],
-    { revalidate: REVALIDATE_SECONDS, tags: [getRepositoryCacheTag(owner, repo)] },
-  )();
+  const octokit = await getRepositoryOctokit(owner, repo);
+
+  try {
+    const { data } = await octokit.rest.repos.get({ owner, repo });
+
+    return data.private;
+  } catch (error) {
+    // 오류는 캐시에 저장하지 않으므로, 없는 저장소를 진입마다 조회하지 않도록 값을 반환합니다.
+    if (getErrorStatus(error) === 404) {
+      return true;
+    }
+
+    throw error;
+  }
 };
