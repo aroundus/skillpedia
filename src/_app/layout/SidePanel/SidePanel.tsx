@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { ThreeBarsIcon, XIcon } from '@primer/octicons-react';
 import { Dialog, IconButton, UnderlineNav } from '@primer/react';
@@ -10,11 +10,10 @@ import { useTranslations } from 'next-intl';
 
 import { repositoryTracker } from '@/features/event-tracker';
 import { Toc, useTocHeadings } from '@/features/repository-markdown';
-import type { RepositoryTreeNode } from '@/shared/api';
-import { scrollToActiveLink, useMediaQuery } from '@/shared/lib';
+import { useMediaQuery } from '@/shared/lib';
 
 import { ThemeToggle } from '../ThemeToggle';
-import { TreeNavList } from '../TreeNavList';
+import { TreeNavList, useRepositoryTreeNodes } from '../TreeNavList';
 
 import styles from './SidePanel.module.scss';
 
@@ -26,12 +25,11 @@ const SIDEBAR_VISIBLE_QUERY = '(min-width: 63.25rem)';
 interface SidePanelProps {
   owner: string;
   repo: string;
-  treeNodesPromise: Promise<RepositoryTreeNode[]>;
 }
 
-export const SidePanel = ({ owner, repo, treeNodesPromise }: SidePanelProps) => {
+export const SidePanel = ({ owner, repo }: SidePanelProps) => {
   const t = useTranslations('Layout.SidePanel');
-  const treeNodes = use(treeNodesPromise);
+  const treeNodes = useRepositoryTreeNodes(owner, repo);
   const headings = useTocHeadings();
 
   // Sidebar를 노출하면 문서 목록은 그쪽에 있으므로 SidePanel은 목차만, 노출하지 않으면 탭으로 둘 다 담습니다.
@@ -40,7 +38,6 @@ export const SidePanel = ({ owner, repo, treeNodesPromise }: SidePanelProps) => 
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<PanelTab>('toc');
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const navRef = useRef<HTMLDivElement>(null);
 
   const isDocumentVisible = !isSidebarVisible && activeTab === 'documents';
 
@@ -117,25 +114,8 @@ export const SidePanel = ({ owner, repo, treeNodesPromise }: SidePanelProps) => 
     );
   };
 
-  useEffect(() => {
-    const navElement = navRef.current;
-
-    if (navElement === null) {
-      return;
-    }
-
-    // Dialog가 스크롤 영역 높이를 확정한 다음 프레임에 위치를 옮깁니다.
-    const animationFrameId = requestAnimationFrame(() => {
-      scrollToActiveLink(navElement);
-    });
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, [isOpen, isDocumentVisible]);
-
   // 문서 목록이 없거나, Sidebar를 노출하는데 목차도 없으면 SidePanel에 담을 내용이 없습니다.
-  if (treeNodes.length === 0 || (isSidebarVisible && headings.length === 0)) {
+  if (treeNodes === null || treeNodes.length === 0 || (isSidebarVisible && headings.length === 0)) {
     return null;
   }
 
@@ -161,18 +141,16 @@ export const SidePanel = ({ owner, repo, treeNodesPromise }: SidePanelProps) => 
           onClose={handleClose}
         >
           {isDocumentVisible ? (
-            <div ref={navRef}>
-              <TreeNavList
-                ariaLabel={t('nav.ariaLabel', { owner, repo })}
-                owner={owner}
-                repo={repo}
-                treeNodes={treeNodes}
-                onNavigate={(href) => {
-                  repositoryTracker.trackingSidebarDocumentLinkClick(`${owner}/${repo}`, href);
-                  handleClose();
-                }}
-              />
-            </div>
+            <TreeNavList
+              ariaLabel={t('nav.ariaLabel', { owner, repo })}
+              owner={owner}
+              repo={repo}
+              treeNodes={treeNodes}
+              onNavigate={(href) => {
+                repositoryTracker.trackingSidebarDocumentLinkClick(`${owner}/${repo}`, href);
+                handleClose();
+              }}
+            />
           ) : (
             <Toc
               headings={headings}

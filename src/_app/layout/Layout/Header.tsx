@@ -1,12 +1,10 @@
 'use client';
 
-import { Suspense } from 'react';
-
 import { MarkGithubIcon } from '@primer/octicons-react';
 import { Select } from '@primer/react';
 import { useLocale, useTranslations } from 'next-intl';
 
-import type { RepositoryTreeNode } from '@/shared/api';
+
 import { Link, routing, usePathname, useRouter } from '@/shared/i18n';
 import type { Locale } from '@/shared/i18n';
 import { AgentSkillsSymbolMark } from '@/shared/ui';
@@ -21,7 +19,6 @@ import styles from './Header.module.scss';
 interface HeaderProps {
   owner?: string;
   repo?: string;
-  treeNodesPromise?: Promise<RepositoryTreeNode[]>;
 }
 
 // 로케일별 표시 이름입니다.
@@ -32,7 +29,7 @@ const LOCALE_LABELS: Record<Locale, string> = {
 
 const FALLBACK_REPOSITORY_PATH = 'aroundus/skillpedia';
 
-export const Header = ({ owner, repo, treeNodesPromise }: HeaderProps) => {
+export const Header = ({ owner, repo }: HeaderProps) => {
   const t = useTranslations('Layout.Header');
   const locale = useLocale();
   const pathname = usePathname();
@@ -122,15 +119,11 @@ export const Header = ({ owner, repo, treeNodesPromise }: HeaderProps) => {
             <MarkGithubIcon size={20} />
           </a>
 
-          {/* 트리 조회가 헤더 렌더링을 막지 않도록 SidePanel만 지연해서 노출합니다. */}
-          {owner && repo && treeNodesPromise && (
-            <Suspense>
-              <SidePanel
-                owner={owner}
-                repo={repo}
-                treeNodesPromise={treeNodesPromise}
-              />
-            </Suspense>
+          {owner && repo && (
+            <SidePanel
+              owner={owner}
+              repo={repo}
+            />
           )}
         </div>
       </div>

@@ -1,7 +1,32 @@
 .container {
   // 폴더 이름인 긴 경우 줄 바꿈합니다.
   [data-component='ActionList.Item.Label'] {
+    padding-inline-start: calc(var(--subitem-depth) * var(--base-size-8));
     overflow-wrap: anywhere;
     white-space: normal;
+  }
+
+  .group {
+    padding-block-start: var(--base-size-8);
+
+    // 행 높이를 측정할 때 바깥 여백은 포함하지 않으므로, 첫 행 여부에 따라 달라지는 Primer의 바깥 여백을 제거합니다.
+    &:not(:first-child) {
+      margin-block-start: 0;
+    }
+
+    &.hasDivider {
+      padding-block-start: 0;
+
+      &::before {
+        content: '';
+
+        display: block;
+
+        height: 1px;
+        margin-block: 7px var(--base-size-8);
+
+        background: var(--borderColor-muted);
+      }
+    }
   }
 }

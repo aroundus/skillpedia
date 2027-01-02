@@ -16,6 +16,7 @@
     "@primer/octicons-react": "^19.23.1",
     "@primer/react": "^38.28.0",
     "@primer/react-brand": "^0.68.0",
+    "@tanstack/react-virtual": "^3.15.7",
     "classnames": "^2.5.1",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
