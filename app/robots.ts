@@ -26,8 +26,8 @@ export default function robots(): MetadataRoute.Robots {
     ...routing.locales.flatMap((locale) => {
       return [
         `/${locale}$`,
-        ...repositories.flatMap((repository) => {
-          return [`/${locale}/${repository}$`, `/${locale}/${repository}/`];
+        ...repositories.map((repository) => {
+          return `/${locale}/${repository}$`;
         }),
       ];
     }),
