@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { ThreeBarsIcon, XIcon } from '@primer/octicons-react';
 import { Dialog, IconButton, UnderlineNav } from '@primer/react';
@@ -55,6 +55,13 @@ export const SidePanel = ({ owner, repo }: SidePanelProps) => {
   const handleClose = () => {
     setIsOpen(false);
   };
+
+  // Cache Components는 이동하기 전 페이지의 상태를 유지하므로, 다시 돌아왔을 때 열려 있지 않도록 숨기는 시점에 닫습니다.
+  useLayoutEffect(() => {
+    return () => {
+      setIsOpen(false);
+    };
+  }, []);
 
   const renderHeader = ({ dialogLabelId }: DialogHeaderProps) => {
     return (

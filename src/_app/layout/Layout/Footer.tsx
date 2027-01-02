@@ -1,13 +1,21 @@
-'use client';
+import { cacheLife } from 'next/cache';
 
-import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 
 import { SymbolMark } from './SymbolMark';
 
 import styles from './Footer.module.scss';
 
-export const Footer = () => {
-  const t = useTranslations('Layout.Footer');
+const getCurrentYear = async () => {
+  'use cache';
+  cacheLife('days');
+
+  return new Date().getFullYear();
+};
+
+export const Footer = async () => {
+  const t = await getTranslations('Layout.Footer');
+  const currentYear = await getCurrentYear();
 
   return (
     <footer className={styles.container}>
@@ -36,7 +44,7 @@ export const Footer = () => {
         </div>
 
         <div className={styles.bottom}>
-          <small className={styles.copyright}>{t('copyright', { year: new Date().getFullYear() })}</small>
+          <small className={styles.copyright}>{t('copyright', { year: currentYear })}</small>
         </div>
       </div>
     </footer>

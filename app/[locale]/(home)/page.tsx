@@ -12,10 +12,6 @@ interface PageProps {
   params: Promise<{ locale: string }>;
 }
 
-// 렌더링 결과를 하루마다 재검증해 저장소 순위 계산까지 재사용합니다.
-// 라우트 세그먼트 설정은 계산식을 허용하지 않으므로 24 * 60 * 60의 결과를 숫자로 작성합니다.
-export const revalidate = 86400;
-
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Metadata' });
