@@ -11,7 +11,7 @@
     "lint:style": "stylelint \"src/**/*.scss\" --fix"
   },
   "dependencies": {
-    "@next/third-parties": "^16.4.5",
+    "@next/third-parties": "^16.5.3",
     "@primer/brand-primitives": "^0.68.0",
     "@primer/octicons-react": "^19.23.1",
     "@primer/react": "^38.28.0",
@@ -23,7 +23,7 @@
     "js-yaml": "^5.2.0",
     "marked": "^15.0.0",
     "modern-normalize": "^3.0.1",
-    "next": "^16.4.5",
+    "next": "^16.5.3",
     "next-intl": "^4.13.1",
     "octokit": "^4.0.2",
     "react": "^19.2.8",
